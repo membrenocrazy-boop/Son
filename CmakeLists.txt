@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.18)
+project(mestro_lol CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_library(mestro_lol SHARED mestro_lol_Client.cpp)
+
+# BNM
+set(BNM_DIR ${CMAKE_SOURCE_DIR}/BNM)
+target_include_directories(mestro_lol PRIVATE ${BNM_DIR}/include)
+target_link_libraries(mestro_lol log dl android)
+
+# ImGui
+set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/imgui)
+target_sources(mestro_lol PRIVATE
+    ${IMGUI_DIR}/imgui.cpp
+    ${IMGUI_DIR}/imgui_draw.cpp
+    ${IMGUI_DIR}/imgui_tables.cpp
+    ${IMGUI_DIR}/imgui_widgets.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+)
+target_include_directories(mestro_lol PRIVATE ${IMGUI_DIR} ${IMGUI_DIR}/backends)
+
+target_link_libraries(mestro_lol GLESv3 EGL)
