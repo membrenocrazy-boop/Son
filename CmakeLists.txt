@@ -3,23 +3,49 @@ project(mestro_lol CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(mestro_lol SHARED mestro_lol_Client.cpp)
+set(MAIN_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/mestro_lol.cpp")
+if(NOT EXISTS "${MAIN_SOURCE}")
+    message(FATAL_ERROR "Missing source file: mestro_lol.cpp")
+endif()
 
-# BNM
-set(BNM_DIR ${CMAKE_SOURCE_DIR}/BNM)
-target_include_directories(mestro_lol PRIVATE ${BNM_DIR}/include)
-target_link_libraries(mestro_lol log dl android)
-
-# ImGui
-set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/imgui)
-target_sources(mestro_lol PRIVATE
-    ${IMGUI_DIR}/imgui.cpp
-    ${IMGUI_DIR}/imgui_draw.cpp
-    ${IMGUI_DIR}/imgui_tables.cpp
-    ${IMGUI_DIR}/imgui_widgets.cpp
-    ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+add_library(mestro_lol SHARED "${MAIN_SOURCE}")
+set_target_properties(mestro_lol PROPERTIES
+    OUTPUT_NAME "mestro_lol"
+    PREFIX "lib"
 )
-target_include_directories(mestro_lol PRIVATE ${IMGUI_DIR} ${IMGUI_DIR}/backends)
 
-target_link_libraries(mestro_lol GLESv3 EGL)
+# Required third-party headers/source
+set(BNM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/BNM")
+set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/imgui")
+
+if(EXISTS "${BNM_DIR}/BNM.hpp")
+    target_include_directories(mestro_lol PRIVATE "${BNM_DIR}")
+elseif(EXISTS "${BNM_DIR}/include/BNM/BNM.hpp")
+    target_include_directories(mestro_lol PRIVATE "${BNM_DIR}/include")
+else()
+    message(FATAL_ERROR "Missing BNM headers. Expected BNM/BNM.hpp or BNM/include/BNM/BNM.hpp")
+endif()
+
+if(NOT EXISTS "${IMGUI_DIR}/imgui.h")
+    message(FATAL_ERROR "Missing Dear ImGui. Expected imgui/imgui.h")
+endif()
+
+target_sources(mestro_lol PRIVATE
+    "${IMGUI_DIR}/imgui.cpp"
+    "${IMGUI_DIR}/imgui_draw.cpp"
+    "${IMGUI_DIR}/imgui_tables.cpp"
+    "${IMGUI_DIR}/imgui_widgets.cpp"
+    "${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp"
+)
+target_include_directories(mestro_lol PRIVATE
+    "${IMGUI_DIR}"
+    "${IMGUI_DIR}/backends"
+)
+
+if(ANDROID)
+    target_link_libraries(mestro_lol PRIVATE log dl android EGL GLESv3)
+else()
+    message(FATAL_ERROR "This target requires an Android NDK toolchain with ANDROID_ABI=arm64-v8a")
+endif()
